@@ -264,7 +264,10 @@ func main() {
 	cfg.DBName = "taskmanagement"
 	cfg.User = os.Getenv("DBUSER")
 	cfg.Passwd = os.Getenv("DBPASS")
-	cfg.Addr = "127.0.0.1:3306"
+	cfg.Addr = os.Getenv("DBADDR")
+	if cfg.Addr == "" {
+		cfg.Addr = "127.0.0.1:3306"
+	}
 	cfg.Net = "tcp"
 
 	var err error
