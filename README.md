@@ -8,7 +8,7 @@ A single-user REST API built with Go's `net/http`, `database/sql`, and MySQL. It
 - Standard-library HTTP routing and JSON encoding/decoding
 - MySQL with `github.com/go-sql-driver/mysql`
 
-No authentication is implemented. For local Postman requests, use **No Auth**. This project is not yet Dockerized.
+No authentication is implemented. For local Postman requests, use **No Auth**. The project includes a Dockerfile (see "Run with Docker" below).
 
 ## Setup and run
 
@@ -44,7 +44,36 @@ The program checks the database connection at startup and exits if it fails. On 
 
 Base URL: `http://localhost:8080`
 
-The database name, host, port, and HTTP port are currently set in `main.go`; only the database username and password are read from environment variables.
+The database name and HTTP port are set in main.go. The database username, password and address are read from the environment variables DBUSER, DBPASS and DBADDR (DBADDR defaults to 127.0.0.1:3306).
+
+## Run with Docker
+
+This assumes a MySQL container named `task-mysql` is already running with a database named `taskmanagement` and a `task` table.
+
+1. Build the image:
+
+   ```bash
+   docker build -t task-app .
+   ```
+
+2. Create a network and connect the MySQL container to it:
+
+   ```bash
+   docker network create task-net
+   docker network connect task-net task-mysql
+   ```
+
+3. Run the app container. Replace the placeholders locally and do not commit credentials:
+
+   ```bash
+   docker run --rm --network task-net -p 8080:8080 \
+     -e DBUSER=your_mysql_user \
+     -e DBPASS=your_mysql_password \
+     -e DBADDR=task-mysql:3306 \
+     task-app
+   ```
+
+The API is then available at `http://localhost:8080`. Inside a container `127.0.0.1` points to the container itself, so `DBADDR` uses the MySQL container name instead. Stop the app with `Ctrl+C`.
 
 ## Task format
 
@@ -201,4 +230,4 @@ Deleting the same ID again returns `404` after a successful deletion.
 - Input validation does not provide strict JSON-schema validation: unknown JSON fields are not rejected, and the handlers decode only one JSON value.
 - The PATCH read and update are separate database operations, not a transaction. This implementation does not provide concurrency guarantees for simultaneous edits or deletes.
 - A `500` response does not necessarily mean no database change occurred. For example, retrieving an inserted ID or reading the delete result can fail after the write.
-- Docker deployment, authentication, and production hardening are not implemented in this version.
+- Authentication and production hardening are not implemented in this version.
