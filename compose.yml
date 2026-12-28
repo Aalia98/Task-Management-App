@@ -1,0 +1,24 @@
+services:
+  db:
+    image: mysql:8.4
+    container_name: task-db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+    volumes:
+      - taskdb:/var/lib/mysql
+
+  api:
+    build: .
+    container_name: task-api
+    ports:
+      - "8080:8080"
+    environment:
+      DBUSER: root
+      DBPASS: ${DB_ROOT_PASSWORD}
+      DBADDR: db:3306
+    depends_on:
+      - db
+
+volumes:
+  taskdb:
